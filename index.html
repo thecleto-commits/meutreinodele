@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Minha ficha de treinos</title>
+ <style>
+ :root {
+ --bg: #09090b;
+ --surface: #121216;
+ --surface-2: #18181f;
+ --border: #27272f;
+ --text: #f4f4f6;
+ --muted: #9ca3af;
+ --accent: #3b82f6;
+ --accent-soft: rgba(59, 130, 246, 0.16);
+ --ok: #22c55e;
+ --warn: #f59e0b;
+ --sub: #a855f7;
+ --sub-soft: rgba(168, 85, 247, 0.14);
+ }
+
+ * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+ body {
+ margin: 0;
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ padding-bottom: 96px;
+ }
+
+ .sticky-header {
+ position: sticky;
+ top: 0;
+ z-index: 40;
+ background: rgba(9, 9, 11, 0.94);
+ backdrop-filter: blur(10px);
+ border-bottom: 1px solid var(--border);
+ padding: 12px 14px 10px;
+ }
+
+ .top-row {
+ display: flex;
+ align-items: baseline;
+ justify-content: space-between;
+ gap: 8px;
+ }
+
+ h1 {
+ margin: 0;
+ font-size: 1.15rem;
+ font-weight: 700;
+ }
+
+ .subtitle {
+ font-size: 0.78rem;
+ color: var(--muted);
+ margin-top: 2px;
+ }
+
+ .badge-count {
+ background: var(--accent-soft);
+ color: #93c5fd;
+ border: 1px solid rgba(59, 130, 246, 0.35);
+ padding: 2px 9px;
+ border-radius: 999px;
+ font-size: 0.8rem;
+ font-weight: 700;
+ white-space: nowrap;
+ }
+
+ .tabs {
+ display: grid;
+ grid-template-columns: repeat(5, 1fr);
+ gap: 6px;
+ margin-top: 10px;
+ }
+
+ .tab {
+ border: 1px solid var(--border);
+ background: var(--surface);
+ color: var(--muted);
+ padding: 8px 4px;
+ border-radius: 10px;
+ font-weight: 700;
+ font-size: 0.78rem;
+ cursor: pointer;
+ }
+
+ .tab.active {
+ background: var(--text);
+ color: var(--bg);
+ border-color: var(--text);
+ }
+
+ .progress-wrap {
+ margin-top: 10px;
+ }
+
+ .progress-meta {
+ display: flex;
+ justify-content: space-between;
+ align-items: baseline;
+ gap: 8px;
+ font-size: 0.78rem;
+ color: var(--muted);
+ margin-bottom: 5px;
+ }
+
+ .progress-meta .active-label {
+ color: var(--text);
+ font-weight: 600;
+ line-height: 1.3;
+ }
+
+ .progress-meta .avg-inline {
+ color: #93c5fd;
+ font-weight: 500;
+ font-size: 0.74rem;
+ white-space: nowrap;
+ }
+
+ .progress-bar {
+ height: 7px;
+ background: var(--surface-2);
+ border-radius: 999px;
+ overflow: hidden;
+ border: 1px solid var(--border);
+ }
+
+ .progress-fill {
+ height: 100%;
+ width: 0%;
+ background: linear-gradient(90deg, var(--accent), var(--ok));
+ transition: width 0.25s ease;
+ }
+
+ .session-bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ margin-top: 10px;
+ padding: 10px 12px;
+ border-radius: 12px;
+ background: var(--surface);
+ border: 1px solid var(--border);
+ flex-wrap: wrap;
+ }
+
+ .session-info {
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+ }
+
+ .session-status {
+ font-size: 0.85rem;
+ font-weight: 700;
+ color: var(--text);
+ }
+
+ .session-status.running {
+ color: #4ade80;
+ }
+
+ .session-avg {
+ font-size: 0.76rem;
+ color: var(--muted);
+ }
+
+ .btn-session {
+ border: 1px solid rgba(59, 130, 246, 0.55);
+ background: var(--accent-soft);
+ color: #93c5fd;
+ border-radius: 10px;
+ padding: 8px 13px;
+ font-size: 0.82rem;
+ font-weight: 700;
+ cursor: pointer;
+ white-space: nowrap;
+ }
+
+ .btn-session.running {
+ border-color: rgba(239, 68, 68, 0.45);
+ background: rgba(239, 68, 68, 0.12);
+ color: #fca5a5;
+ }
+
+ .container {
+ max-width: 680px;
+ margin: 0 auto;
+ padding: 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+
+ .info-card {
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ padding: 14px;
+ }
+
+ .info-card h2 {
+ margin: 0;
+ font-size: 1.2rem;
+ }
+
+ .info-card p {
+ margin: 6px 0 0;
+ color: var(--muted);
+ font-size: 0.88rem;
+ line-height: 1.4;
+ }
+
+ .card {
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ padding: 14px;
+ transition: border-color 0.2s ease, opacity 0.2s ease;
+ }
+
+ .card.done {
+ border-color: rgba(34, 197, 94, 0.45);
+ opacity: 0.86;
+ }
+
+ .card.substituted {
+ border-color: rgba(168, 85, 247, 0.55);
+ }
+
+ .card-top {
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ gap: 10px;
+ }
+
+ .tag {
+ display: inline-block;
+ font-size: 0.72rem;
+ font-weight: 700;
+ color: #93c5fd;
+ background: var(--accent-soft);
+ padding: 2px 8px;
+ border-radius: 6px;
+ margin-bottom: 5px;
+ }
+
+ .tag-sub {
+ display: inline-block;
+ font-size: 0.7rem;
+ font-weight: 700;
+ color: #d8b4fe;
+ background: var(--sub-soft);
+ border: 1px solid rgba(168, 85, 247, 0.35);
+ padding: 2px 7px;
+ border-radius: 6px;
+ margin-left: 4px;
+ margin-bottom: 5px;
+ }
+
+ .exercise-title {
+ font-size: 1.05rem;
+ font-weight: 700;
+ margin: 0;
+ }
+
+ .original-ref {
+ font-size: 0.78rem;
+ color: var(--muted);
+ margin-top: 2px;
+ }
+
+ .sets-info {
+ color: var(--muted);
+ font-size: 0.84rem;
+ margin-top: 2px;
+ }
+
+ .actions-right {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .btn-subst {
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text);
+ border-radius: 8px;
+ padding: 6px 9px;
+ font-size: 0.72rem;
+ font-weight: 700;
+ letter-spacing: 0.04em;
+ cursor: pointer;
+ }
+
+ .btn-subst.active {
+ border-color: rgba(168, 85, 247, 0.6);
+ background: var(--sub-soft);
+ color: #e9d5ff;
+ }
+
+ .check-btn {
+ width: 30px;
+ height: 30px;
+ border-radius: 999px;
+ border: 2px solid #52525b;
+ background: transparent;
+ color: #09090b;
+ font-weight: 900;
+ font-size: 0.95rem;
+ cursor: pointer;
+ display: grid;
+ place-items: center;
+ flex-shrink: 0;
+ }
+
+ .card.done .check-btn {
+ background: var(--ok);
+ border-color: var(--ok);
+ }
+
+ .fields {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px;
+ margin-top: 12px;
+ }
+
+ .field label {
+ display: block;
+ font-size: 0.76rem;
+ color: var(--muted);
+ margin-bottom: 4px;
+ }
+
+ .field input {
+ width: 100%;
+ background: var(--bg);
+ color: var(--text);
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 9px 10px;
+ font-size: 0.95rem;
+ }
+
+ .card-footer {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ margin-top: 10px;
+ flex-wrap: wrap;
+ }
+
+ .note {
+ font-size: 0.78rem;
+ color: var(--muted);
+ }
+
+ .timer-btn {
+ border: 1px solid rgba(245, 158, 11, 0.45);
+ background: rgba(245, 158, 11, 0.12);
+ color: #fcd34d;
+ border-radius: 9px;
+ padding: 6px 10px;
+ font-size: 0.8rem;
+ font-weight: 700;
+ cursor: pointer;
+ }
+
+ .timer-btn.running {
+ background: var(--warn);
+ color: #09090b;
+ }
+
+ .finish-box {
+ margin-top: 8px;
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ padding: 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+
+ .btn-primary {
+ width: 100%;
+ padding: 13px;
+ border-radius: 12px;
+ border: none;
+ font-weight: 700;
+ font-size: 0.95rem;
+ cursor: pointer;
+ background: var(--ok);
+ color: #052e16;
+ }
+
+ .btn-primary:disabled {
+ background: #27272f;
+ color: #71717a;
+ cursor: not-allowed;
+ }
+
+ .io-row {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px;
+ }
+
+ .btn-secondary {
+ padding: 9px;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text);
+ font-size: 0.82rem;
+ font-weight: 600;
+ cursor: pointer;
+ }
+
+ .btn-danger-outline {
+ padding: 9px;
+ border-radius: 10px;
+ border: 1px solid rgba(239, 68, 68, 0.45);
+ background: rgba(239, 68, 68, 0.1);
+ color: #fca5a5;
+ font-size: 0.82rem;
+ font-weight: 600;
+ cursor: pointer;
+ width: 100%;
+ margin-top: 8px;
+ }
+
+ .modal-backdrop {
+ position: fixed;
+ inset: 0;
+ background: rgba(0, 0, 0, 0.72);
+ display: none;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ z-index: 80;
+ }
+
+ .modal-backdrop.open { display: flex; }
+
+ .modal {
+ width: 100%;
+ max-width: 420px;
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: 16px;
+ padding: 16px;
+ max-height: 90vh;
+ overflow-y: auto;
+ }
+
+ .modal h3 { margin: 0 0 4px; font-size: 1.05rem; }
+ .modal-sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
+
+ .opt-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+
+ .opt-btn {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ text-align: left;
+ padding: 9px 11px;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text);
+ cursor: pointer;
+ font-size: 0.9rem;
+ }
+
+ .opt-btn .opt-meta {
+ font-size: 0.74rem;
+ color: #d8b4fe;
+ white-space: nowrap;
+ }
+
+ .opt-btn.selected {
+ border-color: var(--sub);
+ background: var(--sub-soft);
+ color: #f3e8ff;
+ font-weight: 600;
+ }
+
+ .modal-section-title {
+ font-size: 0.76rem;
+ color: var(--muted);
+ margin: 8px 0 5px;
+ font-weight: 600;
+ text-transform: uppercase;
+ letter-spacing: 0.04em;
+ }
+
+ .sub-history-box {
+ margin-top: 10px;
+ padding: 10px;
+ border-radius: 10px;
+ background: var(--bg);
+ border: 1px solid var(--border);
+ font-size: 0.78rem;
+ color: var(--muted);
+ }
+
+ .sub-history-box strong {
+ color: var(--text);
+ display: block;
+ margin-bottom: 4px;
+ }
+
+ .sub-history-row {
+ display: flex;
+ justify-content: space-between;
+ padding: 2px 0;
+ border-bottom: 1px dashed rgba(255,255,255,0.06);
+ }
+
+ .sub-history-row:last-child { border-bottom: none; }
+ </style>
+</head>
+<body>
+ <header class="sticky-header">
+ <div class="top-row">
+ <div>
+ <h1 id="headerTitle">Minha ficha de treinos</h1>
+ <div class="subtitle">Hipertrofia · Ciclo contínuo A → B → C → D → E</div>
+ </div>
+ <span class="badge-count" id="counterBadge">0/0</span>
+ </div>
+
+ <div class="tabs">
+ <button class="tab" data-workout="A" onclick="switchWorkout('A')">TREINO A</button>
+ <button class="tab" data-workout="B" onclick="switchWorkout('B')">TREINO B</button>
+ <button class="tab" data-workout="C" onclick="switchWorkout('C')">TREINO C</button>
+ <button class="tab" data-workout="D" onclick="switchWorkout('D')">TREINO D</button>
+ <button class="tab" data-workout="E" onclick="switchWorkout('E')">TREINO E</button>
+ </div>
+
+ <div class="progress-wrap">
+ <div class="progress-meta">
+ <span class="active-label" id="activeWorkoutLabel">TREINO A (Inferiores: Quadríceps/Glúteo)</span>
+ <span id="percentLabel">0%</span>
+ </div>
+ <div class="progress-bar">
+ <div class="progress-fill" id="progressFill"></div>
+ </div>
+ </div>
+ </header>
+
+ <main class="container" id="workoutContainer"></main>
+
+ <div class="modal-backdrop" id="substModal" onclick="closeModal()">
+ <div class="modal" onclick="event.stopPropagation()">
+ <h3>Substituição pontual (hoje)</h3>
+ <p class="modal-sub" id="substModalSub">O exercício original não será alterado na ficha.</p>
+
+ <div class="modal-section-title">Sugestões rápidas (com último registro)</div>
+ <div class="opt-list" id="substOptions"></div>
+
+ <div class="field">
+ <label for="customSubstInput">Nome do exercício substituto</label>
+ <input id="customSubstInput" type="text" placeholder="Ex.: Supino com halteres" oninput="updateSubstHistoryPreview(this.value)" />
+ </div>
+
+ <div class="fields" style="margin-top: 10px;">
+ <div class="field">
+ <label for="substLoadInput">Carga (substituto)</label>
+ <input id="substLoadInput" type="text" placeholder="Ex.: 18 kg" />
+ </div>
+ <div class="field">
+ <label for="substRepsInput">Repetições (substituto)</label>
+ <input id="substRepsInput" type="text" placeholder="Ex.: 10-12" />
+ </div>
+ </div>
+
+ <div class="sub-history-box" id="substHistoryBox" style="display:none;"></div>
+
+ <div class="io-row" style="margin-top: 14px;">
+ <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+ <button class="btn-primary" style="padding: 9px;" onclick="applyTempSubst()">Usar hoje</button>
+ </div>
+ <button class="btn-danger-outline" id="clearSubstBtn" style="display:none;" onclick="clearTempSubst()">Voltar ao exercício original</button>
+ </div>
+ </div>
+
+ <script>
+ const STORAGE_KEY = 'ficha_abcde_v1';
+ const REST_SECONDS = 60;
+ const WORKOUT_KEYS = ['A', 'B', 'C', 'D', 'E'];
+
+ function emptyWorkoutMap(defaultVal) {
+ return { A: defaultVal === null ? null : {}, B: defaultVal === null ? null : {}, C: defaultVal === null ? null : {}, D: defaultVal === null ? null : {}, E: defaultVal === null ? null : {} };
+ }
+
+ const DEFAULT_WORKOUTS = {
+ A: {
+ title: 'TREINO A',
+ headerLabel: 'TREINO A (Inferiores: Quadríceps/Glúteo)',
+ muscles: 'Inferiores · Quadríceps · Glúteo',
+ next: 'B',
+ requireWarmup: false,
+ items: [
+ { id: 'a_1', tag: 'Quadríceps / Glúteo', name: 'Agachamento Livre ou Smith', sets: '4 séries', load: '10 kg', reps: '8-10', subs: ['Agachamento hack', 'Agachamento goblet'] },
+ { id: 'a_2', tag: 'Quadríceps / Glúteo', name: 'Leg Press 45º', sets: '4 séries', load: '100 kg', reps: '10-12', subs: ['Leg press horizontal', 'Agachamento no smith'] },
+ { id: 'a_3', tag: 'Quadríceps', name: 'Cadeira Extensora - 2s no topo', sets: '4 séries', load: '40 kg', reps: '12-15', subs: ['Extensora unilateral', 'Sissy squat'] },
+ { id: 'a_4', tag: 'Glúteo', name: 'Elevação Pélvica', sets: '4 séries', load: '30 kg', reps: '10-12', subs: ['Elevação pélvica na máquina', 'Glúteo na polia'] },
+ { id: 'a_5', tag: 'Quadríceps / Glúteo', name: 'Afundo com Halteres', sets: '3 séries', load: '7 kg', reps: '10-12', subs: ['Afundo no smith', 'Passada'] },
+ { id: 'a_6', tag: 'Adutores', name: 'Adutora na Máquina', sets: '3 séries', load: '25 kg', reps: '15', subs: ['Agachamento sumô'] },
+ { id: 'a_7', tag: 'Panturrilha', name: 'Panturrilhas em pé', sets: '4 séries', load: '70 kg', reps: '15-20', subs: ['Panturrilha no leg press'] }
+ ]
+ },
+ B: {
+ title: 'TREINO B',
+ headerLabel: 'TREINO B (Superiores: Costas/Ombros/Bíceps)',
+ muscles: 'Superiores · Costas · Ombros · Bíceps',
+ next: 'C',
+ requireWarmup: false,
+ items: [
+ { id: 'b_1', tag: 'Costas', name: 'Puxada Alta na Polia', sets: '4 séries', load: '35 kg', reps: '10-12', subs: ['Puxada articulada', 'Pulldown'] },
+ { id: 'b_2', tag: 'Costas', name: 'Remada Baixa Triângulo', sets: '4 séries', load: '35 kg', reps: '10-12', subs: ['Remada máquina', 'Remada curvada'] },
+ { id: 'b_3', tag: 'Costas', name: 'Remada Unilateral com Halter', sets: '3 séries', load: '12 kg', reps: '10-12', subs: ['Remada articulada unilateral'] },
+ { id: 'b_4', tag: 'Ombros', name: 'Desenvolvimento de Ombros', sets: '4 séries', load: '5 kg', reps: '10-12', subs: ['Desenvolvimento máquina'] },
+ { id: 'b_5', tag: 'Ombros', name: 'Elevação Lateral', sets: '4 séries', load: '5 kg', reps: '12-15', subs: ['Elevação lateral na polia'] },
+ { id: 'b_6', tag: 'Bíceps', name: 'Rosca Direta com Halteres', sets: '3 séries', load: '6 kg', reps: '12', subs: ['Rosca direta na barra', 'Rosca na polia'] },
+ { id: 'b_7', tag: 'Bíceps', name: 'Rosca Martelo na Polia/Halter', sets: '3 séries', load: '20 kg', reps: '12-15', subs: ['Rosca inversa'] }
+ ]
+ },
+ C: {
+ title: 'TREINO C',
+ headerLabel: 'TREINO C (Inferiores: Posteriores/Glúteo)',
+ muscles: 'Inferiores · Posteriores · Glúteo',
+ next: 'D',
+ requireWarmup: false,
+ items: [
+ { id: 'c_1', tag: 'Posteriores / Glúteo', name: 'Stiff com Barra ou Halteres', sets: '4 séries', load: '14 kg', reps: '10-12', subs: ['Levantamento terra romeno', 'Bom dia'] },
+ { id: 'c_2', tag: 'Posteriores', name: 'Mesa Flexora', sets: '4 séries', load: '20 kg', reps: '12-15', subs: ['Flexora em pé', 'Flexora unilateral'] },
+ { id: 'c_3', tag: 'Glúteo / Pernas', name: 'Agachamento Búlgaro', sets: '3 séries', load: '0 kg', reps: '10/perna', subs: ['Afundo'] },
+ { id: 'c_4', tag: 'Posteriores', name: 'Cadeira Flexora', sets: '3 séries', load: '60 kg', reps: '12-15', subs: ['Mesa flexora'] },
+ { id: 'c_5', tag: 'Glúteo', name: 'Elevação Pélvica Unilateral', sets: '3 séries', load: '0 kg', reps: '12/perna', subs: ['Elevação pélvica bilateral'] },
+ { id: 'c_6', tag: 'Glúteo / Abdutores', name: 'Cadeira Abdutora Inclinada', sets: '3 séries', load: '55 kg', reps: '15', subs: ['Abdução na polia'] },
+ { id: 'c_7', tag: 'Panturrilha', name: 'Panturrilhas Sentada', sets: '4 séries', load: '45 kg', reps: '15-20', subs: ['Panturrilha no smith'] }
+ ]
+ },
+ D: {
+ title: 'TREINO D',
+ headerLabel: 'TREINO D (Superiores: Peito/Tríceps/Ombros)',
+ muscles: 'Superiores · Peito · Tríceps · Ombros',
+ next: 'E',
+ requireWarmup: false,
+ items: [
+ { id: 'd_1', tag: 'Peito', name: 'Supino Reto com Halteres/Máquina', sets: '4 séries', load: '9 kg halteres / 30 kg máquina', reps: '10-12', subs: ['Supino reto na barra'] },
+ { id: 'd_2', tag: 'Peito', name: 'Crucifixo Reto ou Inclinado', sets: '3 séries', load: '6 kg', reps: '12', subs: ['Crucifixo na polia'] },
+ { id: 'd_3', tag: 'Peito', name: 'Peck Deck / Voador', sets: '3 séries', load: '35 kg', reps: '12-15', subs: ['Crossover'] },
+ { id: 'd_4', tag: 'Ombros', name: 'Elevação Frontal com Anilha/Halter', sets: '3 séries', load: '10 kg', reps: '12', subs: ['Elevação frontal na polia'] },
+ { id: 'd_5', tag: 'Tríceps', name: 'Tríceps na Polia', sets: '4 séries', load: '25 kg', reps: '12-15', subs: ['Tríceps corda'] },
+ { id: 'd_6', tag: 'Tríceps', name: 'Tríceps Testa com Halteres', sets: '3 séries', load: '10 kg', reps: '10-12', subs: ['Tríceps francês'] },
+ { id: 'd_7', tag: 'Ombros', name: 'Elevação Lateral', sets: '4 séries', load: '5 kg', reps: '15', subs: ['Elevação lateral máquina'] }
+ ]
+ },
+ E: {
+ title: 'TREINO E',
+ headerLabel: 'TREINO E (Glúteos: Foco Total)',
+ muscles: 'Glúteos · Foco Total',
+ next: 'A',
+ requireWarmup: false,
+ items: [
+ { id: 'e_1', tag: 'Glúteo', name: 'Elevação Pélvica - 3s no topo', sets: '4 séries', load: '30 kg', reps: '10-12', subs: ['Elevação pélvica na máquina'] },
+ { id: 'e_2', tag: 'Glúteo / Pernas', name: 'Leg Press Horizontal Pés Altos', sets: '4 séries', load: '50 kg', reps: '12-15', subs: ['Leg press 45º pés altos'] },
+ { id: 'e_3', tag: 'Glúteo / Abdutores', name: 'Cadeira Abdutora', sets: '4 séries', load: '45 kg', reps: '15', subs: ['Abdução de quadril com elástico'] },
+ { id: 'e_4', tag: 'Glúteo', name: 'Glúteo na Polia Coice', sets: '3 séries', load: '35 kg', reps: '12-15', subs: ['Coice na máquina'] },
+ { id: 'e_5', tag: 'Glúteo', name: 'Extensão de Quadril na Polia Baixa', sets: '3 séries', load: '15 kg', reps: '12-15/perna', subs: ['Quatro apoios com caneleira'] },
+ { id: 'e_6', tag: 'Glúteo / Ativação', name: 'Caminhada de Lado com Mini Band', sets: '3 séries', load: 'sem carga definida', reps: '15/lado', subs: ['Abdução em pé na polia'] }
+ ]
+ }
+ };
+
+ function loadState() {
+ try {
+ const raw = localStorage.getItem(STORAGE_KEY);
+ if (raw) {
+ const parsed = JSON.parse(raw);
+ if (!parsed.tempSubst) parsed.tempSubst = emptyWorkoutMap({});
+ if (!parsed.substMemory) parsed.substMemory = {};
+ if (!parsed.workoutDurations) parsed.workoutDurations = { A: [], B: [], C: [], D: [], E: [] };
+ if (!parsed.activeSessionStart) parsed.activeSessionStart = emptyWorkoutMap(null);
+ WORKOUT_KEYS.forEach((k) => {
+ if (!parsed.checked) parsed.checked = {};
+ if (!parsed.checked[k]) parsed.checked[k] = {};
+ if (!parsed.tempSubst[k]) parsed.tempSubst[k] = {};
+ if (!parsed.workoutDurations[k]) parsed.workoutDurations[k] = [];
+ if (parsed.activeSessionStart[k] === undefined) parsed.activeSessionStart[k] = null;
+ if (parsed.workouts && parsed.workouts[k]) {
+ parsed.workouts[k].headerLabel = DEFAULT_WORKOUTS[k].headerLabel;
+ parsed.workouts[k].muscles = DEFAULT_WORKOUTS[k].muscles;
+ }
+ });
+ return parsed;
+ }
+ } catch (_) {}
+ return {
+ currentWorkout: 'A',
+ workouts: structuredClone(DEFAULT_WORKOUTS),
+ checked: emptyWorkoutMap({}),
+ tempSubst: emptyWorkoutMap({}),
+ substMemory: {},
+ workoutDurations: { A: [], B: [], C: [], D: [], E: [] },
+ activeSessionStart: emptyWorkoutMap(null),
+ history: []
+ };
+ }
+
+ let state = loadState();
+ let activeSubstTarget = null;
+ const timers = {};
+ let sessionTickInterval = null;
+
+ function normalizeName(name) {
+ return (name || '').trim().toLowerCase();
+ }
+
+ function saveState() {
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+ }
+
+ function getAverageDurationSec(workoutKey) {
+ const arr = (state.workoutDurations && state.workoutDurations[workoutKey]) || [];
+ if (!arr.length) return null;
+ const sum = arr.reduce((a, b) => a + b, 0);
+ return Math.round(sum / arr.length);
+ }
+
+ function formatDurationHuman(sec) {
+ if (sec == null) return '—';
+ const h = Math.floor(sec / 3600);
+ const m = Math.floor((sec % 3600) / 60);
+ const s = sec % 60;
+ if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+ if (m > 0) return `${m}min ${String(s).padStart(2, '0')}s`;
+ return `${s}s`;
+ }
+
+ function formatClock(sec) {
+ const h = Math.floor(sec / 3600);
+ const m = Math.floor((sec % 3600) / 60);
+ const s = sec % 60;
+ if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+ return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+ }
+
+ function updateSessionClockDisplay() {
+ const key = state.currentWorkout;
+ const startedAt = state.activeSessionStart && state.activeSessionStart[key];
+ const el = document.getElementById('sessionStatusText');
+ if (el && startedAt) {
+ const elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+ el.textContent = `Em andamento: ${formatClock(elapsedSec)}`;
+ }
+ }
+
+ function ensureSessionTicker() {
+ if (sessionTickInterval) {
+ clearInterval(sessionTickInterval);
+ sessionTickInterval = null;
+ }
+ const key = state.currentWorkout;
+ if (state.activeSessionStart && state.activeSessionStart[key]) {
+ sessionTickInterval = setInterval(updateSessionClockDisplay, 1000);
+ }
+ }
+
+ function toggleSessionStart(workoutKey) {
+ if (!state.activeSessionStart) state.activeSessionStart = emptyWorkoutMap(null);
+ if (state.activeSessionStart[workoutKey]) {
+ if (confirm('Deseja zerar o cronômetro deste treino?')) {
+ state.activeSessionStart[workoutKey] = null;
+ saveState();
+ render();
+ }
+ } else {
+ state.activeSessionStart[workoutKey] = Date.now();
+ saveState();
+ render();
+ }
+ }
+
+ function getSubstRecord(name) {
+ const k = normalizeName(name);
+ return k && state.substMemory ? state.substMemory[k] || null : null;
+ }
+
+ function upsertSubstMemory(name, load, reps, dateIso) {
+ const cleanName = (name || '').trim();
+ const k = normalizeName(cleanName);
+ if (!k) return;
+ if (!state.substMemory) state.substMemory = {};
+ if (!state.substMemory[k]) {
+ state.substMemory[k] = { name: cleanName, lastLoad: '', lastReps: '', history: [] };
+ }
+ const rec = state.substMemory[k];
+ rec.name = cleanName;
+ rec.lastLoad = load || rec.lastLoad;
+ rec.lastReps = reps || rec.lastReps;
+ if (dateIso) {
+ rec.history.push({ date: dateIso, load: load || '', reps: reps || '' });
+ }
+ }
+
+ function switchWorkout(key) {
+ state.currentWorkout = key;
+ saveState();
+ render();
+ }
+
+ function toggleCheck(workoutKey, itemId) {
+ state.checked[workoutKey][itemId] = !state.checked[workoutKey][itemId];
+ saveState();
+ render();
+ }
+
+ function updateField(workoutKey, index, field, value) {
+ const item = state.workouts[workoutKey].items[index];
+ const temp = state.tempSubst[workoutKey] && state.tempSubst[workoutKey][item.id];
+ if (temp) {
+ temp[field] = value;
+ upsertSubstMemory(temp.name, temp.load, temp.reps, null);
+ } else {
+ item[field] = value;
+ }
+ saveState();
+ }
+
+ function formatTime(sec) {
+ const m = Math.floor(sec / 60);
+ const s = sec % 60;
+ return `${m}:${String(s).padStart(2, '0')}`;
+ }
+
+ function formatDateShort(iso) {
+ try {
+ const d = new Date(iso);
+ return d.toLocaleDateString('pt-BR');
+ } catch (_) {
+ return iso;
+ }
+ }
+
+ function beep() {
+ try {
+ const ctx = new (window.AudioContext || window.webkitAudioContext)();
+ const osc = ctx.createOscillator();
+ osc.type = 'sine';
+ osc.frequency.value = 880;
+ osc.connect(ctx.destination);
+ osc.start();
+ setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+ } catch (_) {}
+ }
+
+ function toggleTimer(itemId) {
+ const existing = timers[itemId];
+ if (existing && existing.interval) {
+ clearInterval(existing.interval);
+ existing.interval = null;
+ render();
+ return;
+ }
+
+ const remaining = existing && existing.remaining > 0 ? existing.remaining : REST_SECONDS;
+ const interval = setInterval(() => {
+ timers[itemId].remaining -= 1;
+ if (timers[itemId].remaining <= 0) {
+ clearInterval(timers[itemId].interval);
+ timers[itemId].interval = null;
+ timers[itemId].remaining = REST_SECONDS;
+ beep();
+ if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+ }
+ render();
+ }, 1000);
+
+ timers[itemId] = { remaining, interval };
+ render();
+ }
+
+ function updateSubstHistoryPreview(name) {
+ const box = document.getElementById('substHistoryBox');
+ const rec = getSubstRecord(name);
+ if (!rec || (!rec.history || rec.history.length === 0)) {
+ box.style.display = 'none';
+ box.innerHTML = '';
+ return;
+ }
+
+ const recent = rec.history.slice(-5).reverse();
+ box.style.display = 'block';
+ box.innerHTML = `<strong>Evolução salva de "${rec.name}"</strong>` +
+ recent.map(h => `
+ <div class="sub-history-row">
+ <span>${formatDateShort(h.date)}</span>
+ <span>${h.load || '—'} · ${h.reps || '—'} rep</span>
+ </div>
+ `).join('');
+ }
+
+ function openSubstModal(workoutKey, index) {
+ activeSubstTarget = { workoutKey, index };
+ const item = state.workouts[workoutKey].items[index];
+ const currentTemp = (state.tempSubst[workoutKey] && state.tempSubst[workoutKey][item.id]) || null;
+
+ document.getElementById('substModalSub').textContent =
+ `Original: ${item.name} (mantido na ficha para os próximos treinos).`;
+
+ const list = document.getElementById('substOptions');
+ list.innerHTML = '';
+ const nameInput = document.getElementById('customSubstInput');
+ const loadInput = document.getElementById('substLoadInput');
+ const repsInput = document.getElementById('substRepsInput');
+
+ (item.subs || []).forEach((sub) => {
+ const rec = getSubstRecord(sub);
+ const btn = document.createElement('button');
+ btn.className = 'opt-btn' + (currentTemp && currentTemp.name === sub ? ' selected' : '');
+ const metaText = rec && (rec.lastLoad || rec.lastReps)
+ ? `${rec.lastLoad || '—'} · ${rec.lastReps || '—'}`
+ : '';
+ btn.innerHTML = `<span>${sub}</span>${metaText ? `<span class="opt-meta">${metaText}</span>` : ''}`;
+ btn.onclick = () => {
+ document.querySelectorAll('#substOptions .opt-btn').forEach(b => b.classList.remove('selected'));
+ btn.classList.add('selected');
+ nameInput.value = sub;
+ loadInput.value = rec ? (rec.lastLoad || '') : '';
+ repsInput.value = rec ? (rec.lastReps || '') : '';
+ updateSubstHistoryPreview(sub);
+ loadInput.focus();
+ };
+ list.appendChild(btn);
+ });
+
+ nameInput.value = currentTemp ? currentTemp.name : '';
+ loadInput.value = currentTemp ? (currentTemp.load || '') : '';
+ repsInput.value = currentTemp ? (currentTemp.reps || '') : '';
+ updateSubstHistoryPreview(nameInput.value);
+
+ document.getElementById('clearSubstBtn').style.display = currentTemp ? 'block' : 'none';
+ document.getElementById('substModal').classList.add('open');
+ }
+
+ function applyTempSubst() {
+ if (!activeSubstTarget) return;
+ const name = document.getElementById('customSubstInput').value.trim();
+ const load = document.getElementById('substLoadInput').value.trim();
+ const reps = document.getElementById('substRepsInput').value.trim();
+
+ if (!name) {
+ alert('Selecione uma sugestão ou digite o nome do exercício substituto.');
+ return;
+ }
+
+ const { workoutKey, index } = activeSubstTarget;
+ const item = state.workouts[workoutKey].items[index];
+ if (!state.tempSubst[workoutKey]) state.tempSubst[workoutKey] = {};
+
+ state.tempSubst[workoutKey][item.id] = { name, load, reps };
+ upsertSubstMemory(name, load, reps, null);
+ saveState();
+ closeModal();
+ render();
+ }
+
+ function clearTempSubst() {
+ if (!activeSubstTarget) return;
+ const { workoutKey, index } = activeSubstTarget;
+ const item = state.workouts[workoutKey].items[index];
+ if (state.tempSubst[workoutKey]) {
+ delete state.tempSubst[workoutKey][item.id];
+ }
+ saveState();
+ closeModal();
+ render();
+ }
+
+ function closeModal() {
+ activeSubstTarget = null;
+ document.getElementById('substModal').classList.remove('open');
+ }
+
+ function completeWorkout(workoutKey) {
+ const w = state.workouts[workoutKey];
+ const checkedMap = state.checked[workoutKey] || {};
+ const allDone = w.items.every((item) => !!checkedMap[item.id]);
+ if (!allDone) return;
+
+ const tempMap = state.tempSubst[workoutKey] || {};
+ const nowIso = new Date().toISOString();
+
+ let durationSec = null;
+ const startedAt = state.activeSessionStart && state.activeSessionStart[workoutKey];
+ if (startedAt) {
+ durationSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+ if (!state.workoutDurations) state.workoutDurations = { A: [], B: [], C: [], D: [], E: [] };
+ state.workoutDurations[workoutKey].push(durationSec);
+ state.activeSessionStart[workoutKey] = null;
+ }
+
+ state.history.push({
+ date: nowIso,
+ workout: workoutKey,
+ durationSec,
+ items: w.items.map((i) => {
+ const t = tempMap[i.id];
+ if (t) {
+ upsertSubstMemory(t.name, t.load, t.reps, nowIso);
+ return {
+ name: t.name,
+ substitutedFrom: i.name,
+ load: t.load,
+ reps: t.reps
+ };
+ }
+ return { name: i.name, load: i.load, reps: i.reps };
+ })
+ });
+
+ state.checked[workoutKey] = {};
+ state.tempSubst[workoutKey] = {};
+ state.currentWorkout = w.next;
+ saveState();
+ render();
+ window.scrollTo({ top: 0, behavior: 'smooth' });
+ }
+
+ function exportJSON() {
+ const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = `historico-treinos-${new Date().toISOString().slice(0, 10)}.json`;
+ a.click();
+ URL.revokeObjectURL(url);
+ }
+
+ function importJSON(event) {
+ const file = event.target.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = () => {
+ try {
+ const parsed = JSON.parse(reader.result);
+ if (!parsed.tempSubst) parsed.tempSubst = emptyWorkoutMap({});
+ if (!parsed.substMemory) parsed.substMemory = {};
+ if (!parsed.workoutDurations) parsed.workoutDurations = { A: [], B: [], C: [], D: [], E: [] };
+ if (!parsed.activeSessionStart) parsed.activeSessionStart = emptyWorkoutMap(null);
+ state = parsed;
+ saveState();
+ render();
+ } catch (_) {
+ alert('Arquivo JSON inválido.');
+ }
+ };
+ reader.readAsText(file);
+ }
+
+ function render() {
+ const key = state.currentWorkout;
+ const w = state.workouts[key];
+ const checkedMap = state.checked[key] || {};
+ const tempMap = state.tempSubst[key] || {};
+ const total = w.items.length;
+ const doneCount = w.items.filter((i) => !!checkedMap[i.id]).length;
+ const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+ const avgSec = getAverageDurationSec(key);
+ const startedAt = state.activeSessionStart && state.activeSessionStart[key];
+ const elapsedSec = startedAt ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0;
+
+ document.querySelectorAll('.tab').forEach((t) => {
+ t.classList.toggle('active', t.dataset.workout === key);
+ });
+
+ document.getElementById('counterBadge').textContent = `${doneCount}/${total}`;
+ document.getElementById('activeWorkoutLabel').textContent = w.headerLabel || `${w.title} (${w.muscles.toLowerCase()})`;
+ document.getElementById('percentLabel').textContent = `${pct}%`;
+ document.getElementById('progressFill').style.width = `${pct}%`;
+
+ const container = document.getElementById('workoutContainer');
+ container.innerHTML = '';
+
+ const sessionBar = document.createElement('div');
+ sessionBar.className = 'session-bar';
+ sessionBar.innerHTML = `
+ <div class="session-info">
+ <span class="session-status ${startedAt ? 'running' : ''}" id="sessionStatusText">
+ ${startedAt ? `Em andamento: ${formatClock(elapsedSec)}` : 'Treino não iniciado'}
+ </span>
+ <span class="session-avg">
+ Tempo médio (${w.title}): ${avgSec != null ? `${formatDurationHuman(avgSec)} (${state.workoutDurations[key].length}x)` : 'sem registros ainda'}
+ </span>
+ </div>
+ <button class="btn-session ${startedAt ? 'running' : ''}" onclick="toggleSessionStart('${key}')">
+ ${startedAt ? 'Zerar cronômetro' : 'Iniciar treino'}
+ </button>
+ `;
+ container.appendChild(sessionBar);
+
+ const info = document.createElement('div');
+ info.className = 'info-card';
+ info.innerHTML = `
+ <h2>${w.headerLabel || w.title}</h2>
+ <p>Marque cada exercício após concluí-lo. Ao concluir, o tempo do treino é registrado para a média, o ciclo avança para o <strong>Treino ${w.next}</strong> e os checks são resetados — mantendo salvos as cargas, repetições e o histórico dos substitutos.</p>
+ `;
+ container.appendChild(info);
+
+ w.items.forEach((item, idx) => {
+ const isDone = !!checkedMap[item.id];
+ const temp = tempMap[item.id] || null;
+ const displayName = temp ? temp.name : item.name;
+ const displayLoad = temp ? (temp.load || '') : (item.load || '');
+ const displayReps = temp ? (temp.reps || '') : (item.reps || '');
+
+ const tState = timers[item.id];
+ const rem = tState ? tState.remaining : REST_SECONDS;
+ const isRunning = !!(tState && tState.interval);
+
+ const card = document.createElement('div');
+ card.className = `card ${isDone ? 'done' : ''} ${temp ? 'substituted' : ''}`;
+ card.innerHTML = `
+ <div class="card-top">
+ <div>
+ <span class="tag">${item.tag}</span>
+ ${temp ? '<span class="tag-sub">Substituído hoje</span>' : ''}
+ <h3 class="exercise-title">${displayName}</h3>
+ ${temp ? `<div class="original-ref">Original: ${item.name}</div>` : ''}
+ <div class="sets-info">${item.sets}</div>
+ </div>
+ <div class="actions-right">
+ <button class="btn-subst ${temp ? 'active' : ''}" onclick="openSubstModal('${key}', ${idx})">${temp ? 'SUBST ✓' : 'SUBST'}</button>
+ <button class="check-btn" onclick="toggleCheck('${key}', '${item.id}')">${isDone ? '✓' : ''}</button>
+ </div>
+ </div>
+
+ <div class="fields">
+ <div class="field">
+ <label>${temp ? 'Carga (substituto)' : 'Carga'}</label>
+ <input type="text" value="${displayLoad}" placeholder="Registrar" oninput="updateField('${key}', ${idx}, 'load', this.value)" />
+ </div>
+ <div class="field">
+ <label>${temp ? 'Repetições (substituto)' : 'Repetições'}</label>
+ <input type="text" value="${displayReps}" placeholder="Registrar" oninput="updateField('${key}', ${idx}, 'reps', this.value)" />
+ </div>
+ </div>
+
+ <div class="card-footer">
+ <span class="note">${item.note || 'Descanso sugerido: 60s'}</span>
+ <button class="timer-btn ${isRunning ? 'running' : ''}" onclick="toggleTimer('${item.id}')">
+ ${isRunning ? `Pausar ${formatTime(rem)}` : `Timer ${formatTime(rem)}`}
+ </button>
+ </div>
+ `;
+ container.appendChild(card);
+ });
+
+ const finish = document.createElement('div');
+ finish.className = 'finish-box';
+ finish.innerHTML = `
+ <button class="btn-primary" ${doneCount < total ? 'disabled' : ''} onclick="completeWorkout('${key}')">
+ Concluir treino e avançar para ${w.next}
+ </button>
+ <div class="io-row">
+ <button class="btn-secondary" onclick="exportJSON()">Exportar histórico (JSON)</button>
+ <label class="btn-secondary" style="text-align:center;">
+ Importar JSON
+ <input type="file" accept="application/json" style="display:none" onchange="importJSON(event)" />
+ </label>
+ </div>
+ <div class="note">Sessões concluídas registradas: ${state.history.length}</div>
+ `;
+ container.appendChild(finish);
+
+ ensureSessionTicker();
+ }
+
+ render();
+ </script>
+</body>
+</html>
